@@ -7,11 +7,13 @@ Juego educativo para fortalecer la concentración en niños de 5 años. Un perri
 3. **¿Qué figura sigue?:** completar secuencias (2 niveles).
 4. **Escucha, observa y responde:** buscar objetos siguiendo instrucciones (2 niveles).
 
+**Jugar:** https://deyvitaviles.github.io/mente-arcoiris/
+
 Funciona en celular y computadora, desde el navegador y sin internet.
 
 ## Carpetas
 
-- `sitio-web/index.html`: el juego completo en un solo archivo. Es lo que se sube al sitio web. No se edita a mano.
+- `index.html`: el juego completo en un solo archivo. GitHub Pages lo publica desde la rama `main`. No se edita a mano.
 - `fuente/src/`: el código (`juego.js`), los dibujos (`arte.js`), los estilos (`estilo.css`) y las frases del perrito (`lines.json`).
 - `fuente/mp3/`: la voz grabada, un archivo por cada frase de `lines.json`.
 - `fuente/font/`: la letra Fredoka y su licencia (SIL Open Font License).

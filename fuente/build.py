@@ -1,8 +1,8 @@
-# Genera sitio-web/index.html a partir de src/, mp3/ y font/.
+# Genera index.html a partir de src/, mp3/ y font/.
 # Uso: python3 fuente/build.py
 import json,base64,os
 AQUI=os.path.dirname(os.path.abspath(__file__))
-SALIDA=os.path.join(AQUI,'..','sitio-web','index.html')
+SALIDA=os.path.join(AQUI,'..','index.html')
 b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 R=lambda f:open(os.path.join(AQUI,'src',f),encoding='utf-8').read()
 F=json.loads(R('lines.json'));V={k:b(os.path.join(AQUI,'mp3',k+'.mp3')) for k in F}
