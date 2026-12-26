@@ -1,0 +1,56 @@
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd6ff;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#marco{position:fixed;left:0;top:0;transform-origin:0 0}
+#s{display:block;width:100%;height:100%;overflow:visible;font-family:Fredoka,"Baloo 2","Comic Sans MS",system-ui,sans-serif;font-weight:600}
+#s text{fill:#33285a;text-anchor:middle;pointer-events:none}
+#s [data-a]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+#s .btn>g{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+#s .btn:hover>g{transform:scale(1.05)}#s .btn:active>g{transform:scale(.95)}
+#s [data-a]:focus-visible{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #6a35d0)}
+.deco{pointer-events:none}
+.salta,.cabeza,.ojos,.gira,.cola,.pata,.orejaI,.orejaD,.pop,.late,.flota,.tiembla{transform-box:fill-box;transform-origin:center}
+.cola{transform-origin:0% 90%;animation:cola .5s ease-in-out infinite alternate}
+.pata{transform-origin:10% 90%;animation:cola .4s ease-in-out infinite alternate}
+.cabeza{transform-origin:50% 90%;animation:cabeza 2.6s ease-in-out infinite alternate}
+.ojos{animation:ojos 3.8s infinite}
+.gira{animation:gira 30s linear infinite}
+.bocaA{visibility:hidden}.habla .bocaA{animation:habla .26s steps(1) infinite}.habla .bocaC{animation:habla2 .26s steps(1) infinite}
+.feliz .salta{transform-origin:50% 100%;animation:salta .55s ease-in-out 3}
+.feliz .orejaI{transform-origin:90% 10%;animation:orejaI .275s ease-in-out 6 alternate}.feliz .orejaD{transform-origin:10% 10%;animation:orejaD .275s ease-in-out 6 alternate}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.late{animation:late .9s ease-in-out infinite alternate}
+.flota{animation:flota 2.4s ease-in-out infinite alternate}
+.tiembla{animation:tiembla .35s}
+.papel{animation:cae 3.4s linear infinite}
+#marco{overflow:visible}
+#telon{position:absolute;inset:-60%;pointer-events:none;display:flex;transform:translateX(130%) skewX(-14deg)}
+#telon i{flex:1}#telon.va{animation:telon .75s cubic-bezier(.6,0,.4,1) both}
+.mira{transition:transform .12s}
+.chispa{animation:chispa .85s cubic-bezier(.1,.7,.3,1) both}
+.titila{transform-box:fill-box;transform-origin:center;animation:titila 1.2s ease-in-out infinite alternate}
+.pasea{animation:pasea 26s ease-in-out infinite alternate}.vuela{animation:vuela 26s linear infinite}.sube{animation:sube 8s linear infinite}
+.baila .cabeza{animation:baila .5s ease-in-out infinite alternate}
+.ola{transform-box:fill-box;transform-origin:center}.onda{animation:onda .5s ease-in-out calc(var(--i)*.08s) 2}
+.brinca{transform-box:fill-box;transform-origin:50% 100%;animation:brinca .45s ease-in-out 2}
+@keyframes telon{from{transform:translateX(0) skewX(-14deg)}to{transform:translateX(130%) skewX(-14deg)}}
+@keyframes chispa{from{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(140deg);opacity:0}}
+@keyframes titila{from{opacity:.35;transform:scale(.7)}to{opacity:1;transform:scale(1.1)}}
+@keyframes pasea{from{transform:translateX(-60px)}to{transform:translateX(90px)}}
+@keyframes vuela{from{transform:translate(-300px,0)}50%{transform:translate(640px,-40px)}to{transform:translate(1600px,20px)}}
+@keyframes sube{from{transform:translateY(900px)}to{transform:translateY(-220px)}}
+@keyframes baila{from{transform:rotate(-9deg) translateY(4px)}to{transform:rotate(9deg) translateY(-6px)}}
+@keyframes onda{50%{transform:translateY(-22px) scale(1.08)}}
+@keyframes brinca{50%{transform:translateY(-16px) scale(1.06)}}
+@keyframes cola{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes cabeza{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes ojos{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes habla{0%{visibility:visible}50%{visibility:hidden}}
+@keyframes habla2{0%{visibility:hidden}50%{visibility:visible}}
+@keyframes salta{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-52px) scale(.97,1.04)}}
+@keyframes orejaI{to{transform:rotate(28deg)}}@keyframes orejaD{to{transform:rotate(-28deg)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes late{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes flota{from{transform:translateY(-5px)}to{transform:translateY(6px)}}
+@keyframes tiembla{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+@keyframes cae{from{transform:translateY(-120px) rotate(0)}to{transform:translateY(900px) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){#s *{animation-duration:.01s!important;animation-iteration-count:1!important}.papel,#telon,.sube,.vuela{display:none}}
