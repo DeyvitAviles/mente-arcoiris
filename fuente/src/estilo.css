@@ -1,10 +1,10 @@
-html,body{height:100%;margin:0;overflow:hidden;background:#8fd6ff;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd6ff;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #marco{position:fixed;left:0;top:0;transform-origin:0 0}
 #s{display:block;width:100%;height:100%;overflow:visible;font-family:Fredoka,"Baloo 2","Comic Sans MS",system-ui,sans-serif;font-weight:600}
 #s text{fill:#33285a;text-anchor:middle;pointer-events:none}
 #s [data-a]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 #s .btn>g{transition:transform .15s;transform-box:fill-box;transform-origin:center}
-#s .btn:hover>g{transform:scale(1.05)}#s .btn:active>g{transform:scale(.95)}
+@media(hover:hover){#s .btn:hover>g{transform:scale(1.05)}}#s .btn:active>g{transform:scale(.95)}
 #s [data-a]:focus-visible{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #6a35d0)}
 .deco{pointer-events:none}
 .salta,.cabeza,.ojos,.gira,.cola,.pata,.orejaI,.orejaD,.pop,.late,.flota,.tiembla{transform-box:fill-box;transform-origin:center}
@@ -54,3 +54,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#8fd6ff;touch-action:m
 @keyframes tiembla{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
 @keyframes cae{from{transform:translateY(-120px) rotate(0)}to{transform:translateY(900px) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){#s *{animation-duration:.01s!important;animation-iteration-count:1!important}.papel,#telon,.sube,.vuela{display:none}}
+#carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font:600 26px Fredoka,system-ui,sans-serif;color:#33285a}
+#carga div{display:flex;gap:10px}#carga i{width:20px;height:20px;border-radius:50%;animation:carga .5s ease-in-out infinite alternate}
+@keyframes carga{to{transform:translateY(-16px)}}

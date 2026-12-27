@@ -1,0 +1,16 @@
+{
+  "name": "Mente Arcoíris",
+  "short_name": "Mente Arcoíris",
+  "description": "Juegos para fortalecer la concentración en niños de 5 años.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#8fd6ff",
+  "theme_color": "#4db8ff",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
