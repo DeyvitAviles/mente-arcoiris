@@ -16,6 +16,16 @@ function punto(ev) { // pantalla -> lienzo 1280x720
   return [(x - (w - 1280 * k) / 2) / k, (y - (h - 720 * k) / 2) / k];
 }
 
+const tactil = matchMedia('(pointer:coarse)').matches;
+function pantallaCompleta() { // en celular y tablet: toda la pantalla y de lado
+  try { const q = document.documentElement.requestFullscreen?.(); q?.then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); } catch { }
+}
+let lugar = 'caratula', enHistorial = false; // el botón Atrás del celular vuelve al menú en vez de cerrar el juego
+function marcaHistorial() { if (!enHistorial) try { history.pushState({ juego: 1 }, ''); enHistorial = true; } catch { } }
+addEventListener('popstate', () => { enHistorial = false; if (lugar === 'juego') menu(); else if (lugar === 'menu') caratula(); });
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+addEventListener('contextmenu', ev => ev.preventDefault());
+
 // ----- progreso -----
 let logro = {}; try { logro = JSON.parse(localStorage.getItem('mente-arcoiris') || '{}') || {}; } catch { }
 const guarda = () => { try { localStorage.setItem('mente-arcoiris', JSON.stringify(logro)); } catch { } };
@@ -42,7 +52,7 @@ function tono(f, t, d, v, tipo) { const a = ac.createOscillator(), b = ac.create
 setInterval(() => {
   if (!ac || ac.state !== 'running') return;
   if (!volM) { volM = ac.createGain(); volM.gain.value = 0; volM.connect(sale()); }
-  const quiere = musica && !callado && !document.hidden; volM.gain.setTargetAtTime(!quiere ? 0 : S.classList.contains('habla') ? .22 : 1, ac.currentTime, .25);
+  const quiere = musica && !callado && !document.hidden; volM.gain.setTargetAtTime(!quiere ? 0 : S.classList.contains('habla') ? .35 : 1.6, ac.currentTime, .25);
   if (sigT < ac.currentTime) sigT = ac.currentTime + .05;
   while (sigT < ac.currentTime + .35) { if (quiere) { const A4 = ACORDES[Math.floor(pulso / 8) % 4], m = MELO[pulso % 32]; tono(A4[[0, 1, 2, 1][pulso % 4]], sigT, .42, .03, 'sine'); if (pulso % 8 === 0) tono(A4[0] / 2, sigT, 1.9, .05, 'sine'); if (m && Math.floor(pulso / 32) % 3 !== 2) tono(m, sigT, .55, .034, 'triangle'); } pulso++; sigT += .27; }
 }, 120);
@@ -77,7 +87,7 @@ function globoD(x, y, w, h, z, lado = 'i', cy = .5) {
 }
 function globoTexto(t) {
   const G = $('#gt'); if (!G || !glo) return; let z = glo.z, L;
-  for (; ; z -= 2) { L = parte(t, Math.floor((glo.w - 40) / (z * .5))); if (L.length * z * 1.18 < glo.h - 18 || z < 16) break; }
+  for (; ; z -= 2) { L = parte(t, Math.floor((glo.w - 40) / (z * .5))); if (L.length * z * 1.18 < glo.h - 8 || z < 16) break; }
   const y0 = glo.y + glo.h / 2 - (L.length - 1) * z * .59 + z * .34;
   G.innerHTML = L.map((a, i) => txt(glo.x + glo.w / 2, y0 + i * z * 1.18, a, z)).join('');
 }
@@ -124,7 +134,7 @@ function feliz() { const P = $('#perro .perro'); if (!P) return; P.classList.rem
 let E = 0, A = {}, consigna = null, ult = null; // E cambia con cada pantalla: así se cancelan esperas viejas
 const telon = document.getElementById('telon');
 function pinta(h, acc = {}, cambia = true) {
-  calla(); E++; A = acc; callado = false; S.innerHTML = h;
+  calla(); E++; A = acc; callado = false; lugar = 'juego'; S.innerHTML = h;
   if (cambia) { telon.classList.remove('va'); void telon.offsetWidth; telon.classList.add('va'); }
   return E;
 }
@@ -132,11 +142,11 @@ const base = {
   menu: () => menu(), entra: v => intro(+v), nivel: v => { const [i, n] = v.split(',').map(Number); empieza(i, n); },
   perro: () => { guau(); feliz(); const [x, y] = centro($('#perro .cabeza')); chispas(x, y, 10, 130); },
   musica: () => { musica = !musica; try { localStorage.setItem('mente-musica', musica ? 'si' : 'no'); } catch { } const b = $('[data-a=musica]'); if (b) b.setAttribute('opacity', musica ? 1 : .5); },
-  full: () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); } catch { } },
+  full: () => { try { document.fullscreenElement ? document.exitFullscreen() : pantallaCompleta(); } catch { } },
   repite: () => consigna && consigna(), mudo: () => { mudo = !mudo; if (ac) sale().gain.value = mudo ? 0 : 1; const b = $('[data-a=mudo] > g > g'); if (b) b.innerHTML = mudo ? IC.mudo : IC.voz; }
 };
 function accion(b, ev) { audio(); const a = b.dataset.a; if (base[a]) son.toque(); (A[a] || base[a] || (() => { }))(b.dataset.v, b, ev); }
-S.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) accion(b, ev); });
+S.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) accion(b, ev); else if (A.fondo) { audio(); A.fondo(ev); } });
 addEventListener('keydown', ev => {
   if ((ev.key === 'Enter' || ev.key === ' ') && document.activeElement?.dataset?.a) { ev.preventDefault(); accion(document.activeElement); }
   const f = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[ev.key]; if (f !== undefined && A.flecha) { ev.preventDefault(); audio(); A.flecha(f); }
@@ -161,9 +171,10 @@ function caratula() {
   const T = 'Mente Arcoíris'; let x = 0;
   const cols = ['#f0443e', '#ff8a1f', '#ffc400', '#35b14e', '#2f8bef', '#9257d6'];
   let n = 0; const sp = [...T].map(h => h === ' ' ? ' ' : `<tspan style="fill:${cols[n++ % 6]}">${h}</tspan>`).join('');
-  pinta(paisaje() + `<g class="deco"><text x="640" y="150" font-size="136" font-weight="700" style="fill:#fff" stroke="${O}" stroke-width="34" stroke-linejoin="round">${T}</text><text x="640" y="150" font-size="136" font-weight="700" style="fill:#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round">${T}</text><text x="640" y="150" font-size="136" font-weight="700" class="tit">${sp}</text></g>` +
+  pinta(paisaje() + `<g class="deco"><text x="640" y="146" font-size="126" font-weight="700" style="fill:#fff" stroke="${O}" stroke-width="34" stroke-linejoin="round">${T}</text><text x="640" y="146" font-size="126" font-weight="700" style="fill:#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round">${T}</text><text x="640" y="146" font-size="126" font-weight="700" class="tit">${sp}</text></g>` +
     dog(640, 585, 1.32, { saluda: true }) + flor(380, 600, 1.4) + flor(320, 640, 1.2, '#b06af0') + flor(900, 604, 1.4, '#fff') + flor(966, 640, 1.2, '#ff9a2e') + pasto(250, 690, 1.4) + pasto(1040, 690, 1.4) +
-    botones(1230, 'mudo', 'musica', 'full') + boton(490, 600, 300, 92, '¡A jugar!', 'jugar', '', '#ff5d8f', '#c42f62', 46, 'late'), { jugar: () => menu(true) });
+    botones(1230, 'mudo', 'musica', 'full') + boton(490, 600, 300, 92, '¡A jugar!', 'jugar', '', '#ff5d8f', '#c42f62', 46, 'late'), { jugar: () => { if (tactil && !document.fullscreenElement) pantallaCompleta(); menu(true); } });
+  lugar = 'caratula';
 }
 
 // ===== MENÚ =====
@@ -179,6 +190,7 @@ function menu(primera) {
   const t = pinta(paisaje('dia', luz) + (luz === 6 && antes < 6 ? papeles() : '') + dog(158, 676, 1.05, {}) + globoD(30, 110, 262, 236, 29, 'b', .46) +
     JUEGOS.map((J, i) => { const [x, y] = pos[i]; return `<g class="btn" data-a="entra" data-v="${i}" role="button" tabindex="0" aria-label="${J.t}"><g>${r(x, y + 10, 414, 248, 30, J.d)}${r(x, y, 414, 248, 30, J.c)}${r(x + 14, y + 14, 386, 138, 20, '#fff', 'opacity=".32"')}${g(x + 207, y + 92, 1.15, MINI[i]()) + (J.niv.every((_, k) => (logro[i] || [])[k]) ? g(x + 372, y + 56, .56, medalla(i)) : '')}${txt(x + 207, y + 188, J.t, 28, 'style="fill:#fff"')}${J.niv.map((_, k) => estrella(x + 207 + (k - (J.n - 1) / 2) * 44, y + 219, 17, (logro[i] || [])[k])).join('')}</g></g>`; }).join('') +
     botones(1230, 'mudo', 'musica', 'full', 'nuevo'), { nuevo: otroNino });
+  lugar = 'menu'; marcaHistorial();
   if (luz > antes) { feliz(); son.fiesta(); chispas(640, 90, 22, 260); di(luz === 6 ? 'todo' : 'color'); } else di(primera ? 'hola' : 'menu');
 }
 
@@ -193,7 +205,7 @@ function intro(i) {
     () => g(960, 440, 2.1, lupa()), () => g(870, 470, 2.2, raton()) + g(1075, 455, 1.7, ratoCasa()) + g(980, 575, 1.4, queso()),
     () => ['circulo-rojo', 'cuadrado-azul', 'circulo-rojo'].map((q, k) => g(800 + k * 120, 460, 1.25, pieza(q))).join('') + r(1112, 412, 96, 96, 16, '#fff', `stroke="${O}" stroke-width="5" stroke-dasharray="12 9"`) + txt(1160, 484, '?', 66),
 () => ''][i]();
-  pinta((i === 3 ? `<g class="deco">${salon()}</g>` : paisaje(['noche', 'dia', 'tarde'][i])) + dog(330, 668, 1.75, { detective: i === 0, saluda: i !== 0 }) + globoD(560, 110, 640, 230, 36, 'i', .62) + `<g class="deco pop">${cosa}</g>` +
+  pinta((i === 3 ? `<g class="deco">${salon()}</g>` : paisaje(['noche', 'dia', 'tarde'][i])) + dog(330, 668, 1.75, { detective: i === 0, saluda: i !== 0 }) + globoD(560, 110, 600, 230, 36, 'i', .62) + `<g class="deco pop">${cosa}</g>` +
     boton(800, 596, 360, 88, '¡Empezar!', 'va', '', J.c, J.d, 44, 'late') + redondo(48, 44, 'menu', 'Ir al menú', IC.casa) + botones(1230, 'mudo', 'musica'), { va: () => empieza(i, 1) });
   di('intro' + (i + 1));
 }
@@ -285,7 +297,7 @@ function juego2(n) {
 const RONDAS = 4;
 function serie(n, usadas) {
   if (n === 1) for (; ;) {
-    const F = mezcla(['circulo', 'cuadrado', 'triangulo', 'estrella', 'pentagono', 'rombo', 'corazon', 'hexagono']), K = mezcla(Object.keys(COL)), a = F[0] + '-' + K[0], b = azar(4) ? F[1] + '-' + K[1] : F[0] + '-' + K[1], key = a + b; if (usadas.has(key)) continue; usadas.add(key);
+    const F = mezcla(['circulo', 'cuadrado', 'triangulo', 'estrella', ['pentagono', 'hexagono'][azar(2)], 'rombo', 'corazon']), K = mezcla(Object.keys(COL)), a = F[0] + '-' + K[0], b = azar(4) ? F[1] + '-' + K[1] : F[0] + '-' + K[1], key = a + b; if (usadas.has(key)) continue; usadas.add(key);
     const L = azar(2) ? 4 : 5, s = Array.from({ length: L }, (_, i) => i % 2 ? b : a), ok = L % 2 ? b : a; return { s, ok, op: mezcla([a, b, F[2] + '-' + K[azar(2)]]) };
   }
   for (; ;) {
@@ -299,7 +311,7 @@ function juego3(n) {
     const m = R.s.length + 1, paso = Math.min(150, 1160 / m), k = Math.min(1.35, paso / 96), x0 = 640 - (m - 1) * paso / 2, Y = 214, H = [x0 + (m - 1) * paso, Y], OX = i => 610 + i * 200, OY = 520; let listo = false, arr = null;
     const t = pinta(r(-900, -900, 3080, 2600, 0, '#cfe2ff') + r(-900, 610, 3080, 1200, 0, '#a9c8fb') + barra(2, n) + o(r(28, 108, 1224, 214, 30, '#fff') + '', 5) + `<g class="deco">` +
       R.s.map((q, i) => g(x0 + i * paso, Y, k, `<g class="pop ola" style="--i:${i};animation-delay:${i * .09}s">${pieza(q)}</g>`)).join('') + r(H[0] - 45 * k, Y - 45 * k, 90 * k, 90 * k, 14, '#eef4ff', `stroke="#4a86f0" stroke-width="5" stroke-dasharray="12 9" id="hueco"`) + txt(H[0], Y + 18 * k, '?', 52 * k, 'id="preg"') + `</g>` +
-      dog(180, 700, .98, {}) + globoD(306, 340, 320, 104, 26, 'i', .75) + r(500, 452, 620, 140, 34, '#4a86f0', 'opacity=".22"') + `<g class="deco">${Array.from({ length: RONDAS }, (_, i) => estrella(740 + i * 60, 656, 24, i < ronda)).join('')}</g>` +
+      dog(180, 700, .98, {}) + globoD(330, 336, 790, 100, 32, 'i', .72) + r(500, 452, 620, 140, 34, '#4a86f0', 'opacity=".22"') + `<g class="deco">${Array.from({ length: RONDAS }, (_, i) => estrella(740 + i * 60, 656, 24, i < ronda)).join('')}</g>` +
       R.op.map((q, i) => `<g data-a="op" data-v="${i}" role="button" tabindex="0" aria-label="${q.replace('-', ' ')}" style="touch-action:none"><g class="pz" id="o${i}" style="transform:translate(${OX(i)}px,${OY}px)">${r(-56, -56, 112, 112, 24, '#fff', `stroke="${O}" stroke-width="4"`)}${g(0, 0, 1.15, pieza(q))}</g></g>`).join(''), { op: v => !arr && suelta(+v, true) }, !ronda);
     const pon = (i, x, y, anim) => { const G = $('#o' + i); G.style.transition = anim ? 'transform .45s' : ''; G.style.transform = `translate(${x}px,${y}px)`; };
     async function suelta(i, dentro) {
@@ -312,6 +324,7 @@ function juego3(n) {
     }
     $$('[data-a=op]').forEach((el, i) => {
       el.addEventListener('pointerdown', ev => { if (listo || esDemo) return; el.setPointerCapture(ev.pointerId); arr = { i, p: punto(ev), m: false }; });
+      el.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false }); // si no, el celular lo toma como deslizar la página y suelta la figura
       el.addEventListener('pointermove', ev => { if (!arr || arr.i !== i) return; const q = punto(ev); if (Math.hypot(q[0] - arr.p[0], q[1] - arr.p[1]) > 8) arr.m = true; if (arr.m) pon(i, q[0], q[1]); });
       const fin = ev => { if (!arr || arr.i !== i) return; const a = arr, q = punto(ev); if (a.m) { suelta(i, Math.hypot(q[0] - H[0], q[1] - H[1]) < 120); setTimeout(() => arr = null, 30); } else arr = null; };
       el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', () => { if (arr) { arr = null; pon(i, OX(i), OY, true); } });
@@ -335,8 +348,11 @@ const PISTAS = [
 function juego4(n) {
   const lista = mezcla(PISTAS[n - 1]).slice(0, 5); let i = 0, malas = 0, libre = false; const puntos = () => lista.map((_, k) => estrella(1010 + k * 52, 682, 22, k < i)).join('');
   const t = pinta(salon() + barra(3, n) + dog(74, 706, .56, {}) + globoD(160, 652, 780, 60, 25) + `<g id="cta" class="deco">${puntos()}</g><g id="brillo" class="deco"></g>`, {
-    obj: async (v, b) => {
+    fondo: ev => { if (libre && cerca(ev)) A.obj(lista[i].slice(2)); },
+    obj: async (v, b, ev) => {
       if (!libre) return; const bien = lista[i].slice(2);
+      if (v !== bien && ['mesa', 'escritorio', 'estante'].includes(v) && ev && cerca(ev)) v = bien; // el dedo cayó en el mueble, al borde del objeto correcto
+      b = v === bien ? $(`[data-v=${bien}]`) : b;
       if (v === bien) {
         libre = false; malas = 0; i++; son.bien(); feliz(); marca(b, '#2fd15a'); chispas(...centro(b)); b.classList.add('brinca'); setTimeout(() => b.classList.remove('brinca'), 900); $('#cta').innerHTML = puntos(); await elogia(); if (t !== E) return;
         $('#brillo').innerHTML = ''; i < lista.length ? pide() : gana(3, n);
@@ -346,10 +362,12 @@ function juego4(n) {
       }
     }
   });
+  function cerca(ev) { const q = $(`[data-v=${lista[i].slice(2)}]`).getBBox(), [x, y] = punto(ev), m = tactil ? 24 : 10; return ev.clientX + ev.clientY > 0 && x > q.x - m && x < q.x + q.width + m && y > q.y - m && y < q.y + q.height + m; }
   callado = true; // sin música: aquí hay que escuchar
   function marca(b, k, temp) { const q = b.getBBox(), h = $('#brillo'); h.innerHTML = r(q.x - 8, q.y - 8, q.width + 16, q.height + 16, 20, 'none', `stroke="${k}" stroke-width="9" class="late"`); if (temp) setTimeout(() => { if (t === E && libre) h.innerHTML = ''; }, 4000); }
-  const pide = () => { libre = true; consigna = () => di(lista[i]); consigna(); };
+  const pide = () => { libre = true; consigna = () => i < lista.length && di(lista[i]); consigna(); };
   window.PRUEBA = { lista, get i() { return i; }, get libre() { return libre; } };
   (async () => { await di('n4' + n); if (t === E) pide(); })(); consigna = null;
 }
+document.getElementById('carga')?.remove();
 caratula();
