@@ -9,12 +9,15 @@ Juego educativo para fortalecer la concentración en niños de 5 años. Un perri
 
 **Jugar:** https://deyvitaviles.github.io/mente-arcoiris/
 
+**Diapositivas:** https://deyvitaviles.github.io/mente-arcoiris/diapositivas/
+
 Funciona en celular y computadora, desde el navegador y sin internet.
 
 ## Carpetas
 
 - `index.html`: el juego completo en un solo archivo. GitHub Pages lo publica desde la rama `main`. No se edita a mano.
 - `img/` y `manifest.webmanifest`: la portada que se ve al compartir el enlace y el ícono para instalar el juego en el celular.
+- `diapositivas/`: la presentación que explica cómo funciona el juego, con animaciones y notas para exponer. No depende del juego.
 - `fuente/src/`: el código (`juego.js`), la colocación de los dibujos (`arte.js`), los estilos (`estilo.css`) y las frases del perrito (`lines.json`).
 - `fuente/3d/`: los personajes, objetos y escenas modelados con Blender (Python), y `datos.json`, con las medidas de cada imagen y las zonas que se tocan.
 - `fuente/img3d/`: las imágenes que salen de esos modelos, en WebP.
