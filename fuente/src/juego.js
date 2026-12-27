@@ -83,7 +83,7 @@ function txt(x, y, t, z, s = '') { return `<text x="${x}" y="${y}" font-size="${
 function globoD(x, y, w, h, z, lado = 'i', cy = .5) {
   glo = { x, y, w, h, z };
   const cola = lado === 'i' ? `M${x + 4} ${y + h * cy - 18}L${x - 34} ${y + h * cy + 12}L${x + 4} ${y + h * cy + 20}` : `M${x + w * cy - 20} ${y + h - 4}L${x + w * cy + 4} ${y + h + 32}L${x + w * cy + 22} ${y + h - 4}`;
-  return `<g class="deco">${o(p(cola + 'Z', '#fff') + r(x, y, w, h, 26, '#fff'), 5)}${p(cola + 'Z', '#fff')}<g id="gt"></g></g>`;
+  return `<g class="deco"><rect x="${x + 2}" y="${y + 10}" width="${w}" height="${h}" rx="30" fill="#2b1f4d" opacity=".16"/>${o(`<path d="${cola}Z" fill="#fff"/>` + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="30" fill="#fff"/>`, 5)}<path d="${cola}Z" fill="#fff"/><g id="gt"></g></g>`;
 }
 function globoTexto(t) {
   const G = $('#gt'); if (!G || !glo) return; let z = glo.z, L;
@@ -92,9 +92,9 @@ function globoTexto(t) {
   G.innerHTML = L.map((a, i) => txt(glo.x + glo.w / 2, y0 + i * z * 1.18, a, z)).join('');
 }
 function boton(x, y, w, h, t, a, v = '', col = '#ff6a3d', som = '#c9431b', z = 34, cl = '') {
-  return `<g class="btn" data-a="${a}" data-v="${v}" role="button" tabindex="0" aria-label="${t}"><g class="${cl}">${r(x, y + 8, w, h, h / 2, som)}${r(x, y, w, h, h / 2, col)}${r(x + 16, y + 7, w - 32, h * .26, h * .13, '#fff', 'opacity=".28"')}${txt(x + w / 2, y + h / 2 + z * .35, t, z, 'style="fill:#fff"')}</g></g>`;
+  return `<g class="btn" data-a="${a}" data-v="${v}" role="button" tabindex="0" aria-label="${t}"><g class="${cl}"><rect x="${x - 7}" y="${y + 3}" width="${w + 14}" height="${h + 17}" rx="${h / 2 + 7}" fill="#2b1f4d" opacity=".22"/><rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 20}" rx="${h / 2 + 7}" fill="#fff"/><rect x="${x}" y="${y + 7}" width="${w}" height="${h}" rx="${h / 2}" fill="${som}"/>${r(x, y, w, h, h / 2, col)}<rect x="${x + 22}" y="${y + 7}" width="${w - 44}" height="${h * .24}" rx="${h * .12}" fill="#fff" opacity=".42"/>${txt(x + w / 2, y + h / 2 + z * .35 + 3, t, z, `style="fill:${som}"`)}${txt(x + w / 2, y + h / 2 + z * .35, t, z, 'style="fill:#fff"')}</g></g>`;
 }
-function redondo(x, y, a, nom, ic, col = '#fff', v = '') { return `<g class="btn" data-a="${a}" data-v="${v}" role="button" tabindex="0" aria-label="${nom}"><g>${c(x, y + 5, 32, '#33285a', 'opacity=".25"')}${c(x, y, 32, col, `stroke="${O}" stroke-width="4"`)}${g(x, y, 1, ic)}</g></g>`; }
+function redondo(x, y, a, nom, ic, col = '#fff', v = '') { return `<g class="btn" data-a="${a}" data-v="${v}" role="button" tabindex="0" aria-label="${nom}"><g><circle cx="${x}" cy="${y + 6}" r="33" fill="#2b1f4d" opacity=".28"/><circle cx="${x}" cy="${y}" r="33" fill="#fff"/>${c(x, y, 28, col === '#fff' ? '#efe8ff' : col)}${g(x, y, 1, ic)}</g></g>`; }
 const IC = {
   casa: p('M-19 1L0 -17L19 1H13V16H-13V1Z', '#6a35d0'),
   voz: p('M-16 -6H-8L3 -15V15L-8 6H-16Z', '#6a35d0') + l('M9 -8Q15 0 9 8M15 -14Q25 0 15 14', '#6a35d0', 4, 'stroke-linecap="round"'),
@@ -104,18 +104,19 @@ const IC = {
   nene: c(0, -8, 8, '#6a35d0') + p('M-15 17C-15 -3 15 -3 15 17Z', '#6a35d0'),
   rep: l('M13 -9A16 16 0 1 0 16 4', '#6a35d0', 5, 'stroke-linecap="round"') + p('M18 -18V-3L5 -7Z', '#6a35d0')
 };
-const estrella = (x, y, R, on) => `<path d="${EST(x, y, R, R * .5)}" fill="${on ? '#ffd21f' : '#fff'}" stroke="${O}" stroke-width="3.5" stroke-linejoin="round" ${on ? '' : 'opacity=".75"'}/>`;
+const estrella = (x, y, R, on) => on ? g(x, y, R / 41, spr('estrella')) : `<path d="${EST(x, y, R * .92, R * .5)}" fill="#fff" stroke="#cfc3ea" stroke-width="${Math.max(3, R * .12)}" stroke-linejoin="round" opacity=".85"/>`;
 const JUEGOS = [
-  { t: 'Detectives de imágenes', c: '#ff7a59', d: '#d4502f', n: 3, niv: ['Pequeños detectives', 'Detectives observadores', 'Detectives expertos'] },
-  { t: 'Encuentra el camino correcto', c: '#2fb7a3', d: '#1c8576', n: 3, niv: ['Primer recorrido', 'Exploradores del laberinto', 'Grandes exploradores'] },
-  { t: '¿Qué figura sigue?', c: '#4a86f0', d: '#2c5cb8', n: 2, niv: ['Descubrimos las secuencias', 'Expertos en secuencias'] },
-  { t: 'Escucha, observa y responde', c: '#a765e0', d: '#7a3cb0', n: 2, niv: ['Escuchamos y encontramos', 'Escuchamos y recordamos'] }
+  { t: 'Detectives de imágenes', c: '#ff7a59', d: '#d4502f', l: '#ffe3cf', n: 3, niv: ['Pequeños detectives', 'Detectives observadores', 'Detectives expertos'] },
+  { t: 'Encuentra el camino correcto', c: '#2fb7a3', d: '#1c8576', l: '#d5f7ea', n: 3, niv: ['Primer recorrido', 'Exploradores del laberinto', 'Grandes exploradores'] },
+  { t: '¿Qué figura sigue?', c: '#4a86f0', d: '#2c5cb8', l: '#dbe8ff', n: 2, niv: ['Descubrimos las secuencias', 'Expertos en secuencias'] },
+  { t: 'Escucha, observa y responde', c: '#a765e0', d: '#7a3cb0', l: '#f1e0ff', n: 2, niv: ['Escuchamos y encontramos', 'Escuchamos y recordamos'] }
 ];
 function barra(i, n) {
   const J = JUEGOS[i];
-  return r(-900, -900, 3080, 984, 0, J.c) + r(-900, 78, 3080, 8, 0, J.d) + redondo(48, 40, 'menu', 'Ir al menú', IC.casa) +
+  const onda = y => `M-900 -900H2180V${y}` + 'q-22 17 -44 0'.repeat(70) + 'V-900Z';
+  return `<g class="deco"><path d="${onda(83)}" fill="#2b1f4d" opacity=".16"/><path d="${onda(77)}" fill="${J.d}"/><path d="${onda(71)}" fill="${J.c}"/><rect x="-900" y="0" width="3080" height="26" fill="#fff" opacity=".13"/></g>` + redondo(48, 40, 'menu', 'Ir al menú', IC.casa) +
     `<text x="100" y="34" font-size="27" style="fill:#fff;text-anchor:start">${J.t}</text><text x="100" y="65" font-size="22" style="fill:#fff;text-anchor:start" font-weight="500">Nivel ${n}: ${J.niv[n - 1]}</text>` +
-    J.niv.map((_, k) => { const x = 1064 - (J.n - 1 - k) * 74, on = k + 1 === n; return `<g class="btn" data-a="nivel" data-v="${i},${k + 1}" role="button" tabindex="0" aria-label="Nivel ${k + 1}"><g>${c(x, 40, 30, on ? '#ffd21f' : '#fff', `stroke="${O}" stroke-width="4"`)}${txt(x, 51, k + 1, 32)}${(logro[i] || [])[k] ? estrella(x + 24, 18, 13, true) : ''}</g></g>`; }).join('') +
+    J.niv.map((_, k) => { const x = 1064 - (J.n - 1 - k) * 74, on = k + 1 === n; return `<g class="btn" data-a="nivel" data-v="${i},${k + 1}" role="button" tabindex="0" aria-label="Nivel ${k + 1}"><g><circle cx="${x}" cy="45" r="32" fill="#2b1f4d" opacity=".22"/><circle cx="${x}" cy="40" r="32" fill="#fff"/>${c(x, 40, 27, on ? '#ffd21f' : '#efe8ff')}${txt(x, 51, k + 1, 32)}${(logro[i] || [])[k] ? estrella(x + 24, 18, 13, true) : ''}</g></g>`; }).join('') +
     redondo(1150, 40, 'repite', 'Repetir la indicación', IC.rep) + redondo(1230, 40, 'mudo', 'Sonido', mudo ? IC.mudo : IC.voz);
 }
 const dog = (x, y, k, op) => `<g data-a="perro" aria-label="Mente Arcoíris">${g(x, y, k, perrito(op), 'id="perro"')}</g>`;
@@ -124,11 +125,11 @@ function chispas(x, y, n = 14, R = 110) { // estrellitas que saltan desde un pun
   setTimeout(() => document.getElementById(id)?.remove(), 900);
 }
 function centro(el) { const b = el.getBoundingClientRect(); return punto({ clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 }); }
-addEventListener('pointermove', ev => { // el perrito mira el dedo o el mouse
-  const m = $('.mira'), P = $('#perro .ojos'); if (!m || !P) return; const [x, y] = punto(ev), [a, b] = centro(P), h = Math.hypot(x - a, y - b) || 1, k = Math.min(1, h / 160);
-  $('#perro .mira').style.transform = `translate(${((x - a) / h * 7 * k).toFixed(1)}px,${((y - b) / h * 6 * k).toFixed(1)}px)`;
+addEventListener('pointermove', ev => { // el perrito sigue el dedo o el mouse con los ojos
+  const m = $('#perro .mira'); if (!m) return; const [x, y] = punto(ev), [a, b] = centro($('#perro .ojosF')), h = Math.hypot(x - a, y - b) || 1, k = Math.min(1, h / 160);
+  m.style.transform = `translate(${((x - a) / h * 5 * k).toFixed(1)}px,${((y - b) / h * 4 * k).toFixed(1)}px)`;
 });
-function feliz() { const P = $('#perro .perro'); if (!P) return; P.classList.remove('feliz'); void P.getBoundingClientRect(); P.classList.add('feliz'); }
+let tFeliz; function feliz() { const P = $('#perro .perro'); if (!P) return; P.classList.remove('feliz'); void P.getBoundingClientRect(); P.classList.add('feliz'); clearTimeout(tFeliz); tFeliz = setTimeout(() => P.classList.remove('feliz'), 1700); }
 
 // ----- escenas y toques -----
 let E = 0, A = {}, consigna = null, ult = null; // E cambia con cada pantalla: así se cancelan esperas viejas
@@ -155,40 +156,41 @@ addEventListener('pointerdown', audio);
 let nOk = 0; const elogia = () => di('ok' + (nOk++ % 4 + 1));
 
 // ===== PAISAJE COMÚN =====
-const arcoiris = (x, y, R, w) => ARCO.map((k, i) => `<path d="M${x - R + i * w} ${y}A${R - i * w} ${R - i * w} 0 0 1 ${x + R - i * w} ${y}" fill="none" stroke="${k}" stroke-width="${w + 1}"/>`).join('');
-const TEMAS = { dia: ['#4db8ff', '#d5f3ff', '#a5e07c', '#6fc653'], tarde: ['#ff8f7a', '#ffe3a3', '#b9d96a', '#86bd4e'], noche: ['#2a2a78', '#7d6bd0', '#3f8f7a', '#2c6f66'] };
+const TEMAS = { dia: ['#2f9cf5', '#8fdcff', '#fff3cf', '#86d957'], tarde: ['#7a4fd0', '#ff8f7a', '#ffe3a3', '#a9cc55'], noche: ['#1b1b5e', '#4b3fa8', '#a988e8', '#357a7a'] };
 const botones = (x, ...q) => q.map((k, i) => ({ mudo: () => redondo(x, 44 + i * 78, 'mudo', 'Sonido', mudo ? IC.mudo : IC.voz), musica: () => `<g opacity="${musica ? 1 : .5}" data-a="musica">` + redondo(x, 44 + i * 78, 'musica', 'Música', IC.mus) + '</g>', full: () => document.fullscreenEnabled ? redondo(x, 44 + i * 78, 'full', 'Pantalla completa', IC.full) : '', nuevo: () => redondo(x, 44 + i * 78, 'nuevo', 'Nuevo jugador', IC.nene) })[k]()).join('');
-const paisaje = (tema = 'dia', arco = 6) => { const [a, b, m1, m2] = TEMAS[tema], no = tema === 'noche'; return `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><g class="deco">` +
-  r(-900, -900, 3080, 901, 0, a) + r(-900, 0, 3080, 720, 0, 'url(#cielo)') +
-  (no ? Array.from({ length: 34 }, (_, i) => `<path class="titila" style="animation-delay:-${(i * .37 % 2.4).toFixed(2)}s" d="${EST((i * 211) % 1280, 24 + (i * 97) % 400, 5 + i % 4 * 2)}" fill="#fff2a8"/>`).join('') + g(470, 84, 1.25, p('M10 -38A38 38 0 1 0 34 22A32 32 0 0 1 10 -38Z', '#ffe27a')) :
-    ARCO.map((k, i) => { const R = 575 - i * 29; return `<path d="M${640 - R} 640A${R} ${R} 0 0 1 ${640 + R} 640" fill="none" stroke="${i < arco ? k : '#fff'}" stroke-width="30" ${i < arco ? '' : 'opacity=".42"'}/>`; }).join('') +
-    `<g class="pasea">${nube(150, 170, 1.3)}</g><g class="pasea" style="animation-delay:-20s">${nube(1130, 230, 1.5)}</g>` + nube(420, 60, .8) + sol(1110, 84, 1.05) + `<g class="vuela">${pajaro(0, 130, .9)}</g><g class="vuela" style="animation-delay:-13s">${pajaro(0, 230, .6, '#ff7eb0')}</g>`) +
-  p('M-900 560Q-300 430 180 540T900 510T2180 560V1700H-900Z', m1) + casa(1010, 540, .55, '#ff7a59') + p('M-900 640Q0 540 640 610T2180 610V1700H-900Z', m2) + arbol(90, 616, 1.05) + arbol(1200, 606, .9) + pino(180, 574, .9) + pino(1096, 580, .8) +
-  (no ? Array.from({ length: 12 }, (_, i) => `<g class="flota" style="animation-delay:-${i * .4}s">${c(60 + i * 104, 470 + (i * 83) % 190, 5, '#fff46b')}${c(60 + i * 104, 470 + (i * 83) % 190, 13, '#fff46b', 'opacity=".25"')}</g>`).join('') : `<g class="flota">${mariposa(270, 520, 1)}</g><g class="flota" style="animation-delay:-1.2s">${mariposa(1010, 620, .9, '#ff7eb0')}</g>`) + `</g>`; };
+const paisaje = (tema = 'dia', arco = 6, sx = 1110) => { // el suelo es una imagen 3D; el cielo, el arcoíris y las nubes van detrás
+  const [a, b, h, suelo] = TEMAS[tema], no = tema === 'noche', R = i => 589.5 - i * 29;
+  return `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset=".85" stop-color="${h}"/></linearGradient></defs><g class="deco">` +
+    r(-900, -900, 3080, 901, 0, a) + `<rect x="-900" y="0" width="3080" height="720" fill="url(#cielo)"/>` +
+    (no ? Array.from({ length: 46 }, (_, i) => `<path class="titila" style="animation-delay:-${(i * .37 % 2.4).toFixed(2)}s" d="${EST((i * 211) % 1640 - 180, 20 + (i * 97) % 400, 5 + i % 4 * 2)}" fill="#fff2a8"/>`).join('') + `<circle cx="470" cy="84" r="170" fill="url(#brilloSol)" opacity=".7"/>` + g(470, 84, 1.35, spr('luna')) :
+      `<g class="rayos">${Array.from({ length: 14 }, (_, i) => `<path d="M1110 84L1040 -1100L1180 -1100Z" fill="#fff" opacity=".07" transform="rotate(${i * 360 / 14} 1110 84)"/>`).join('')}</g>` +
+      (arco < 6 ? `<path d="M${640 - (R(arco) + R(6)) / 2} 650A${(R(arco) + R(6)) / 2} ${(R(arco) + R(6)) / 2} 0 0 1 ${640 + (R(arco) + R(6)) / 2} 650" fill="none" stroke="#fff" stroke-width="${R(arco) - R(6)}" opacity=".45"/>` : '') +
+      (arco ? `<clipPath id="luz"><path clip-rule="evenodd" d="M0 0H1280V720H0ZM${640 - R(arco)} 650A${R(arco)} ${R(arco)} 0 0 1 ${640 + R(arco)} 650Z"/></clipPath><g ${arco < 6 ? 'clip-path="url(#luz)"' : ''}>${g(640, 650, 1, spr('arco'))}</g>` : '') +
+      `<g class="pasea" opacity=".85">${nube(-160, 90, 1)}${nube(1420, 110, 1.3)}</g><g class="pasea">${nube(150, 170, 1.2)}</g><g class="pasea" style="animation-delay:-20s">${nube(1130, 250, 1.35)}</g>` + `<circle cx="${sx}" cy="84" r="150" fill="url(#brilloSol)"/>` + sol(sx, 84, 1.15) + `<g class="vuela">${pajaro(0, 130, 1.1)}</g><g class="vuela" style="animation-delay:-13s">${pajaro(0, 230, .75, 'rosa')}</g>`) +
+    r(-900, 700, 3080, 900, 0, suelo) + spr('g_' + tema) +
+    (no ? Array.from({ length: 16 }, (_, i) => `<g class="flota" style="animation-delay:-${i * .4}s"><circle cx="${-80 + i * 96}" cy="${470 + (i * 83) % 190}" r="5" fill="#fff46b"/><circle cx="${-80 + i * 96}" cy="${470 + (i * 83) % 190}" r="15" fill="#fff46b" opacity=".25"/></g>`).join('') : `<g class="flota">${mariposa(270, 520, 1)}</g><g class="flota" style="animation-delay:-1.2s">${mariposa(1010, 640, .9, 'rosa')}</g>`) + `</g>`;
+};
+const sala = n => `<g class="deco">${r(-900, -900, 3080, 1500, 0, { salaA: '#a9d2ff', salaN: '#ffdfae' }[n])}${r(-900, 620, 3080, 900, 0, { salaA: '#7fb6fa', salaN: '#f7b56c' }[n])}${spr('g_' + n)}</g>`; // cuarto de las actividades 1 y 3
 
 // ===== CARÁTULA =====
 function caratula() {
-  const T = 'Mente Arcoíris'; let x = 0;
-  const cols = ['#f0443e', '#ff8a1f', '#ffc400', '#35b14e', '#2f8bef', '#9257d6'];
-  let n = 0; const sp = [...T].map(h => h === ' ' ? ' ' : `<tspan style="fill:${cols[n++ % 6]}">${h}</tspan>`).join('');
-  pinta(paisaje() + `<g class="deco"><text x="640" y="146" font-size="126" font-weight="700" style="fill:#fff" stroke="${O}" stroke-width="34" stroke-linejoin="round">${T}</text><text x="640" y="146" font-size="126" font-weight="700" style="fill:#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round">${T}</text><text x="640" y="146" font-size="126" font-weight="700" class="tit">${sp}</text></g>` +
-    dog(640, 585, 1.32, { saluda: true }) + flor(380, 600, 1.4) + flor(320, 640, 1.2, '#b06af0') + flor(900, 604, 1.4, '#fff') + flor(966, 640, 1.2, '#ff9a2e') + pasto(250, 690, 1.4) + pasto(1040, 690, 1.4) +
+  pinta(paisaje('dia', 6, 1128) + dog(640, 604, 1.36, { saluda: true }) + `<g class="deco" role="img" aria-label="Mente Arcoíris"><g class="flota lento">${g(616, 128, .93, spr('titulo'))}</g></g>` +
     botones(1230, 'mudo', 'musica', 'full') + boton(490, 600, 300, 92, '¡A jugar!', 'jugar', '', '#ff5d8f', '#c42f62', 46, 'late'), { jugar: () => { if (tactil && !document.fullscreenElement) pantallaCompleta(); menu(true); } });
   lugar = 'caratula';
 }
 
 // ===== MENÚ =====
 const MINI = [
-  () => r(-105, -58, 98, 92, 10, '#a5dcff') + r(7, -58, 98, 92, 10, '#a5dcff') + r(-105, 4, 98, 30, 8, '#7ccb5a') + r(7, 4, 98, 30, 8, '#7ccb5a') + g(-56, 14, .42, arbol(0, 0, 1)) + g(56, 14, .42, arbol(0, 0, 1, false)) + g(8, -6, .9, lupa()),
-  () => l('M-88 -30H-20V20H40V-26H70', '#1c8576', 40, 'stroke-linejoin="round" stroke-linecap="round"') + l('M-88 -30H-20V20H40V-26H70', '#c9f5ea', 30, 'stroke-linejoin="round" stroke-linecap="round"') + g(-84, -26, .95, raton()) + g(78, -26, 1, queso()),
-  () => ['circulo-rojo', 'cuadrado-azul', 'circulo-rojo'].map((q, i) => g(-88 + i * 58, -12, .62, pieza(q))).join('') + r(60, -38, 52, 52, 10, '#fff', `stroke="${O}" stroke-width="3" stroke-dasharray="8 6"`) + txt(86, 0, '?', 38),
-  () => g(-52, 44, .42, perrito()) + l('M-2 -36Q10 -20 -2 -4M14 -48Q34 -20 14 8', '#fff', 7, 'stroke-linecap="round"') + g(76, -14, 1.1, pelota(0, 0, 1))
+  () => [-128, 6].map((x, i) => `<clipPath id="mi${i}"><rect x="${x}" y="-62" width="122" height="100" rx="12"/></clipPath><g clip-path="url(#mi${i})">${g(x - 2, -62, .225, ESCENAS[0][0].dibuja(k => i && k === 'globo'))}</g><rect x="${x}" y="-62" width="122" height="100" rx="12" fill="none" stroke="#fff" stroke-width="5"/>`).join('') + g(2, -4, 1.05, lupa()),
+  () => l('M-88 -30H-20V20H40V-26H70', '#1c8576', 40, 'stroke-linejoin="round" stroke-linecap="round"') + l('M-88 -30H-20V20H40V-26H70', '#c9f5ea', 30, 'stroke-linejoin="round" stroke-linecap="round"') + g(-86, -26, 1.15, raton()) + g(80, -28, 1.2, queso()),
+  () => ['circulo-rojo', 'cuadrado-azul', 'circulo-rojo'].map((q, i) => g(-88 + i * 62, -12, .72, pieza(q))).join('') + r(74, -40, 56, 56, 12, '#fff', `stroke="#4a86f0" stroke-width="4" stroke-dasharray="8 6"`) + txt(102, 1, '?', 40),
+  () => g(-56, 46, .42, perrito()) + l('M-2 -36Q10 -20 -2 -4M14 -48Q34 -20 14 8', '#a765e0', 7, 'stroke-linecap="round"') + g(76, -14, 1.1, pelota(0, 0, 1.15))
 ];
 function menu(primera) {
   const pos = [[318, 158], [752, 158], [318, 424], [752, 424]], hechos = JUEGOS.reduce((a, J, i) => a + J.niv.filter((_, k) => (logro[i] || [])[k]).length, 0), luz = Math.floor(hechos * 6 / 10), antes = logro.luz || 0;
   logro.luz = luz; guarda();
   const t = pinta(paisaje('dia', luz) + (luz === 6 && antes < 6 ? papeles() : '') + dog(158, 676, 1.05, {}) + globoD(30, 110, 262, 236, 29, 'b', .46) +
-    JUEGOS.map((J, i) => { const [x, y] = pos[i]; return `<g class="btn" data-a="entra" data-v="${i}" role="button" tabindex="0" aria-label="${J.t}"><g>${r(x, y + 10, 414, 248, 30, J.d)}${r(x, y, 414, 248, 30, J.c)}${r(x + 14, y + 14, 386, 138, 20, '#fff', 'opacity=".32"')}${g(x + 207, y + 92, 1.15, MINI[i]()) + (J.niv.every((_, k) => (logro[i] || [])[k]) ? g(x + 372, y + 56, .56, medalla(i)) : '')}${txt(x + 207, y + 188, J.t, 28, 'style="fill:#fff"')}${J.niv.map((_, k) => estrella(x + 207 + (k - (J.n - 1) / 2) * 44, y + 219, 17, (logro[i] || [])[k])).join('')}</g></g>`; }).join('') +
+    JUEGOS.map((J, i) => { const [x, y] = pos[i]; return `<g class="btn" data-a="entra" data-v="${i}" role="button" tabindex="0" aria-label="${J.t}"><g><g class="entra" style="--i:${i}"><rect x="${x - 4}" y="${y + 8}" width="422" height="256" rx="38" fill="#2b1f4d" opacity=".25"/><rect x="${x - 4}" y="${y - 6}" width="422" height="262" rx="38" fill="#fff"/><rect x="${x + 5}" y="${y + 10}" width="404" height="238" rx="30" fill="${J.d}"/>${r(x + 5, y + 3, 404, 238, 30, J.c)}<rect x="${x + 17}" y="${y + 15}" width="380" height="138" rx="22" fill="${J.l}"/>${g(x + 207, y + 92, 1.15, MINI[i]()) + (J.niv.every((_, k) => (logro[i] || [])[k]) ? g(x + 372, y + 56, .56, medalla(i)) : '')}${txt(x + 207, y + 188, J.t, 28, 'style="fill:#fff"')}${J.niv.map((_, k) => estrella(x + 207 + (k - (J.n - 1) / 2) * 44, y + 219, 17, (logro[i] || [])[k])).join('')}</g></g></g>`; }).join('') +
     botones(1230, 'mudo', 'musica', 'full', 'nuevo'), { nuevo: otroNino });
   lugar = 'menu'; marcaHistorial();
   if (luz > antes) { feliz(); son.fiesta(); chispas(640, 90, 22, 260); di(luz === 6 ? 'todo' : 'color'); } else di(primera ? 'hola' : 'menu');
@@ -203,7 +205,7 @@ function otroNino() { // borra las estrellas para que juegue otro niño
 function intro(i) {
   const J = JUEGOS[i], cosa = [
     () => g(960, 440, 2.1, lupa()), () => g(870, 470, 2.2, raton()) + g(1075, 455, 1.7, ratoCasa()) + g(980, 575, 1.4, queso()),
-    () => ['circulo-rojo', 'cuadrado-azul', 'circulo-rojo'].map((q, k) => g(800 + k * 120, 460, 1.25, pieza(q))).join('') + r(1112, 412, 96, 96, 16, '#fff', `stroke="${O}" stroke-width="5" stroke-dasharray="12 9"`) + txt(1160, 484, '?', 66),
+    () => ['circulo-rojo', 'cuadrado-azul', 'circulo-rojo'].map((q, k) => g(800 + k * 120, 460, 1.25, pieza(q))).join('') + r(1112, 412, 96, 96, 16, '#fff', `stroke="#4a86f0" stroke-width="6" stroke-dasharray="12 9"`) + txt(1160, 484, '?', 66),
 () => ''][i]();
   pinta((i === 3 ? `<g class="deco">${salon()}</g>` : paisaje(['noche', 'dia', 'tarde'][i])) + dog(330, 668, 1.75, { detective: i === 0, saluda: i !== 0 }) + globoD(560, 110, 600, 230, 36, 'i', .62) + `<g class="deco pop">${cosa}</g>` +
     boton(800, 596, 360, 88, '¡Empezar!', 'va', '', J.c, J.d, 44, 'late') + redondo(48, 44, 'menu', 'Ir al menú', IC.casa) + botones(1230, 'mudo', 'musica'), { va: () => empieza(i, 1) });
@@ -213,7 +215,7 @@ const empieza = (i, n) => [juego1, juego2, juego3, juego4][i](n);
 
 // ===== FIN DE NIVEL Y CIERRE =====
 const papeles = () => `<g class="deco">${Array.from({ length: 44 }, (_, i) => `<g transform="translate(${20 + azar(1240)} 0)"><rect class="papel" width="${10 + azar(10)}" height="${16 + azar(10)}" rx="3" fill="${ARCO[i % 6]}" style="animation-delay:-${(Math.random() * 3.4).toFixed(2)}s"/></g>`).join('')}</g>`;
-const globosSuben = () => `<g class="deco">${[80, 260, 560, 760, 1010, 1210].map((x, i) => `<g class="sube" style="animation-delay:-${i * 1.3}s">${globo(x, 0, 1.5, ARCO[i])}</g>`).join('')}</g>`;
+const globosSuben = () => `<g class="deco">${[80, 260, 560, 760, 1010, 1210].map((x, i) => `<g class="sube" style="animation-delay:-${i * 1.3}s">${globo(x, 0, 1.5, i)}</g>`).join('')}</g>`;
 async function gana(i, n) {
   (logro[i] = logro[i] || [])[n - 1] = 1; guarda(); const J = JUEGOS[i], t = E;
   await espera(window.RAPIDO ? 5 : 500); if (t !== E) return;
@@ -232,9 +234,9 @@ async function gana(i, n) {
 const ultima = [];
 function juego1(n, cual = ultima[n] === undefined ? azar(2) : 1 - ultima[n]) {
   ultima[n] = cual; const Z = ESCENAS[n - 1][cual], act = new Set(mezcla(Object.keys(Z.difs)).slice(0, Z.n)), k = 1.03, X = [14, 648], Y = 98; let ok = new Set(), malas = 0;
-  const vista = (j, d) => `<g data-a="mira" data-v="${j}" aria-label="Imagen ${j + 1}">${`<clipPath id="q${j}"><rect width="600" height="450" rx="20"/></clipPath>`}<g transform="translate(${X[j]} ${Y}) scale(${k})"><g clip-path="url(#q${j})">${Z.dibuja(d)}</g><rect width="600" height="450" rx="20" fill="none" stroke="${O}" stroke-width="5"/><g id="m${j}" class="deco"></g></g></g>`;
-  const cuenta = () => Array.from({ length: Z.n }, (_, i) => g(836 + i * 88, 634, 1, c(0, 0, 38, i < ok.size ? '#ffd21f' : '#fff', `stroke="${O}" stroke-width="4"`) + (i < ok.size ? l('M-16 0L-4 13L18 -13', '#2f9a48', 9, 'stroke-linecap="round" stroke-linejoin="round"') : g(-5, -5, .55, lupa('#b9aee0'))))).join('');
-  const t = pinta(r(-900, -900, 3080, 2600, 0, '#ffe3b8') + barra(0, n) + vista(0, () => false) + vista(1, q => act.has(q)) + dog(110, 712, .5, { detective: true }) + globoD(214, 584, 530, 104, 27) + `<g id="cta" class="deco">${cuenta()}</g>`, {
+  const vista = (j, d) => `<g data-a="mira" data-v="${j}" aria-label="Imagen ${j + 1}">${`<clipPath id="q${j}"><rect width="600" height="450" rx="20"/></clipPath>`}<g transform="translate(${X[j]} ${Y}) scale(${k})"><rect x="-6" y="4" width="612" height="456" rx="26" fill="#2b1f4d" opacity=".2"/><g clip-path="url(#q${j})">${Z.dibuja(d)}</g><rect width="600" height="450" rx="20" fill="none" stroke="#fff" stroke-width="11"/><g id="m${j}" class="deco"></g></g></g>`;
+  const cuenta = () => Array.from({ length: Z.n }, (_, i) => g(836 + i * 88, 634, 1, c(0, 0, 38, i < ok.size ? '#ffd21f' : '#fff', `stroke="#fff" stroke-width="6"`) + (i < ok.size ? l('M-16 0L-4 13L18 -13', '#2f9a48', 9, 'stroke-linecap="round" stroke-linejoin="round"') : `<g opacity=".5">${g(-5, -5, .55, lupa())}</g>`))).join('');
+  const t = pinta(sala('salaN') + barra(0, n) + vista(0, () => false) + vista(1, q => act.has(q)) + dog(110, 712, .5, { detective: true }) + globoD(214, 584, 530, 104, 27) + `<g id="cta" class="deco">${cuenta()}</g>`, {
     mira: (v, b, ev) => {
       if (!ev || !ev.clientX && !ev.clientY) return; const [px, py] = punto(ev), j = +v, x = (px - X[j]) / k, y = (py - Y) / k;
       if (ok.size === Z.n) return;
@@ -271,12 +273,12 @@ function juego2(n) {
   const [suelo, borde, vera, piso, panel] = [['#8ed36a', '#4a9a34', '#5fae42', '#fff6dc', '#fff2c9'], ['#eab65f', '#a8641f', '#c98a3a', '#fff4dc', '#ffe3b8'], ['#34388a', '#1b1e57', '#5a5fc0', '#dfe2ff', '#c9ccff']][n - 1];
   let d = ''; L.ab.forEach((q, i) => { if (q[1]) d += `M${cx(i)} ${cy(i)}H${cx(i + 1)}`; if (q[2]) d += `M${cx(i)} ${cy(i)}V${cy(i + C)}`; });
   const via = (w, k) => l(d, k, w, 'stroke-linecap="round" stroke-linejoin="round"');
-  const deco = []; for (let i = 0; i < C * F; i++) if (i % C < C - 1 && i < C * (F - 1) && azar(3)) deco.push(g(cx(i) + T / 2, cy(i) + T / 2 - 2, esc * .55, [() => azar(2) ? flor(0, -6, 1, ['#ff6f91', '#fff', '#ffd93b'][azar(3)], '#ff9a2e') : pasto(0, 14, 1.2), () => azar(2) ? hongo(0, 16, 1.1) : pino(0, 22, .95), () => `<g class="titila" style="animation-delay:-${azar(24) / 10}s">${p(EST(0, 0, 13 + azar(8)), '#ffe27a')}</g>`][n - 1]()));
+  const deco = []; for (let i = 0; i < C * F; i++) if (i % C < C - 1 && i < C * (F - 1) && azar(3)) deco.push(g(cx(i) + T / 2, cy(i) + T / 2 - 2, esc * .55, [() => azar(2) ? flor(0, -6, 1.1, ['rosa', 'blanco', 'morado'][azar(3)]) : pasto(0, 14, 1.3), () => azar(2) ? hongo(0, 16, 1.7) : pino(0, 26, 1.25), () => `<g class="titila" style="animation-delay:-${azar(24) / 10}s">${g(0, 0, .3 + azar(3) * .08, spr('estrella'))}</g>`][n - 1]()));
   let pos = 0, vino = null, ocup = false, malas = 0; const PX = 1085, PY = 566;
-  const flecha = f => { const [a, b] = DIR[f]; return `<g class="btn" data-a="flecha" data-v="${f}" role="button" tabindex="0" aria-label="${['Arriba', 'Derecha', 'Abajo', 'Izquierda'][f]}"><g><g transform="translate(${PX + a * 104} ${PY + b * 84 + 4})">${r(-48, -34, 96, 78, 22, '#c9431b')}${r(-48, -40, 96, 78, 22, '#ff7a3d')}<path d="M0 -26L28 4H12V26H-12V4H-28Z" fill="#fff" transform="rotate(${f * 90}) scale(.95)"/></g></g></g>`; };
-  const t = pinta(r(-900, -900, 3080, 2600, 0, suelo) + r(920, 86, 1300, 1500, 0, panel) + r(916, 86, 8, 1500, 0, vera) + barra(1, n) + `<g class="deco">` + via(T * .64, borde) + via(T * .55, piso) + deco.join('') + `<g id="huellas"></g>` +
-    [...L.trampas].map(i => g(cx(i), cy(i), esc * .82, trampa())).join('') + g(cx(meta), cy(meta) - 4 * esc, esc * .92, ratoCasa()) + g(cx(meta) + 26 * esc, cy(meta) + 28 * esc, esc * .6, queso()) +
-    `<g id="rat" style="transition:transform .3s linear;transform:translate(${cx(0)}px,${cy(0)}px)"><g class="flota">${g(0, -2, esc * .92, raton())}</g></g></g>` +
+  const flecha = f => { const [a, b] = DIR[f]; return `<g class="btn" data-a="flecha" data-v="${f}" role="button" tabindex="0" aria-label="${['Arriba', 'Derecha', 'Abajo', 'Izquierda'][f]}"><g><g transform="translate(${PX + a * 104} ${PY + b * 84 + 4})"><rect x="-51" y="-41" width="102" height="93" rx="26" fill="#fff"/><rect x="-45" y="-29" width="90" height="75" rx="21" fill="#c9431b"/>${r(-45, -36, 90, 74, 21, '#ff7a3d')}<rect x="-34" y="-31" width="68" height="16" rx="8" fill="#fff" opacity=".35"/><path d="M0 -26L28 4H12V26H-12V4H-28Z" fill="#fff" transform="rotate(${f * 90}) scale(.95)"/></g></g></g>`; };
+  const t = pinta(r(-900, -900, 3080, 2600, 0, suelo) + `<g class="deco">${spr('g_lab' + n)}</g>` + `<rect x="908" y="60" width="1300" height="1500" fill="#2b1f4d" opacity=".16"/>` + r(920, 60, 1300, 1500, 0, panel) + `<rect x="920" y="60" width="9" height="1500" fill="#fff" opacity=".75"/>` + barra(1, n) + `<g class="deco">` + `<g transform="translate(0 9)">${via(T * .66, mezclaCol(borde, '#1b0f3a', .35))}</g>` + via(T * .66, borde) + via(T * .55, mezclaCol(piso, borde, .38)) + `<g transform="translate(0 ${T * .025})">${via(T * .5, piso)}</g>` + `<g opacity=".5">${l(d, vera, 4, 'stroke-linecap="round" stroke-dasharray="2 16"')}</g>` + deco.join('') + `<g id="huellas"></g>` +
+    [...L.trampas].map(i => g(cx(i), cy(i), esc * 1.0, trampa())).join('') + g(cx(meta), cy(meta) - 4 * esc, esc * .8, ratoCasa()) + g(cx(meta) + 26 * esc, cy(meta) + 28 * esc, esc * .7, queso()) +
+    `<g id="rat" style="transition:transform .3s linear;transform:translate(${cx(0)}px,${cy(0)}px)"><g class="flota">${g(0, -2, esc * 1.0, raton())}</g></g></g>` +
     dog(1010, 420, .62, {}) + globoD(944, 100, 316, 134, 25, 'b', .22) + [0, 1, 2, 3].map(flecha).join(''), {
     flecha: async v => {
       if (ocup) return; const f = +v; if (!L.ab[pos][f]) { son.mal(); malas++; di('pared'); return; }
@@ -297,7 +299,7 @@ function juego2(n) {
 const RONDAS = 4;
 function serie(n, usadas) {
   if (n === 1) for (; ;) {
-    const F = mezcla(['circulo', 'cuadrado', 'triangulo', 'estrella', ['pentagono', 'hexagono'][azar(2)], 'rombo', 'corazon']), K = mezcla(Object.keys(COL)), a = F[0] + '-' + K[0], b = azar(4) ? F[1] + '-' + K[1] : F[0] + '-' + K[1], key = a + b; if (usadas.has(key)) continue; usadas.add(key);
+    const F = mezcla(['circulo', 'cuadrado', 'triangulo', 'estrella', ['pentagono', 'hexagono'][azar(2)], 'rombo', 'corazon']), K = mezcla(COL), a = F[0] + '-' + K[0], b = azar(4) ? F[1] + '-' + K[1] : F[0] + '-' + K[1], key = a + b; if (usadas.has(key)) continue; usadas.add(key);
     const L = azar(2) ? 4 : 5, s = Array.from({ length: L }, (_, i) => i % 2 ? b : a), ok = L % 2 ? b : a; return { s, ok, op: mezcla([a, b, F[2] + '-' + K[azar(2)]]) };
   }
   for (; ;) {
@@ -309,16 +311,16 @@ function juego3(n) {
   const usadas = new Set(); let ronda = 0; const demo = n === 1;
   const pantalla = (R, esDemo) => {
     const m = R.s.length + 1, paso = Math.min(150, 1160 / m), k = Math.min(1.35, paso / 96), x0 = 640 - (m - 1) * paso / 2, Y = 214, H = [x0 + (m - 1) * paso, Y], OX = i => 610 + i * 200, OY = 520; let listo = false, arr = null;
-    const t = pinta(r(-900, -900, 3080, 2600, 0, '#cfe2ff') + r(-900, 610, 3080, 1200, 0, '#a9c8fb') + barra(2, n) + o(r(28, 108, 1224, 214, 30, '#fff') + '', 5) + `<g class="deco">` +
+    const t = pinta(sala('salaA') + barra(2, n) + `<g class="deco">${g(640, 214, 1, spr('tablero'))}</g>` + `<g class="deco">` +
       R.s.map((q, i) => g(x0 + i * paso, Y, k, `<g class="pop ola" style="--i:${i};animation-delay:${i * .09}s">${pieza(q)}</g>`)).join('') + r(H[0] - 45 * k, Y - 45 * k, 90 * k, 90 * k, 14, '#eef4ff', `stroke="#4a86f0" stroke-width="5" stroke-dasharray="12 9" id="hueco"`) + txt(H[0], Y + 18 * k, '?', 52 * k, 'id="preg"') + `</g>` +
-      dog(180, 700, .98, {}) + globoD(330, 336, 790, 100, 32, 'i', .72) + r(500, 452, 620, 140, 34, '#4a86f0', 'opacity=".22"') + `<g class="deco">${Array.from({ length: RONDAS }, (_, i) => estrella(740 + i * 60, 656, 24, i < ronda)).join('')}</g>` +
-      R.op.map((q, i) => `<g data-a="op" data-v="${i}" role="button" tabindex="0" aria-label="${q.replace('-', ' ')}" style="touch-action:none"><g class="pz" id="o${i}" style="transform:translate(${OX(i)}px,${OY}px)">${r(-56, -56, 112, 112, 24, '#fff', `stroke="${O}" stroke-width="4"`)}${g(0, 0, 1.15, pieza(q))}</g></g>`).join(''), { op: v => !arr && suelta(+v, true) }, !ronda);
+      dog(180, 700, .98, {}) + globoD(330, 336, 790, 100, 32, 'i', .72) + `` + `<g class="deco">${Array.from({ length: RONDAS }, (_, i) => estrella(740 + i * 60, 656, 24, i < ronda)).join('')}</g>` +
+      R.op.map((q, i) => `<g data-a="op" data-v="${i}" role="button" tabindex="0" aria-label="${q.replace('-', ' ')}" style="touch-action:none">${g(OX(i), OY + 62, 1, spr('ped' + i))}<g class="pz" id="o${i}" style="transform:translate(${OX(i)}px,${OY}px)"><rect x="-58" y="-58" width="116" height="116" fill="transparent"/>${g(0, 0, 1.3, pieza(q))}</g></g>`).join(''), { op: v => !arr && suelta(+v, true) }, !ronda);
     const pon = (i, x, y, anim) => { const G = $('#o' + i); G.style.transition = anim ? 'transform .45s' : ''; G.style.transform = `translate(${x}px,${y}px)`; };
     async function suelta(i, dentro) {
       if (listo || (esDemo && dentro !== 'demo')) return pon(i, OX(i), OY, true);
       if (!dentro) return pon(i, OX(i), OY, true);
       if (R.op[i] === R.ok) {
-        listo = true; pon(i, H[0], H[1], true); await espera(window.RAPIDO ? 1 : 460); if (t !== E) return; $('#preg').remove(); $('#o' + i + ' rect').setAttribute('visibility', 'hidden'); son.bien(); feliz(); chispas(H[0], H[1]); $$('.ola').forEach(q => { q.classList.remove('pop'); q.style.animationDelay = ''; q.classList.add('onda'); });
+        listo = true; pon(i, H[0], H[1], true); await espera(window.RAPIDO ? 1 : 460); if (t !== E) return; $('#preg').remove(); son.bien(); feliz(); chispas(H[0], H[1]); $$('.ola').forEach(q => { q.classList.remove('pop'); q.style.animationDelay = ''; q.classList.add('onda'); });
         if (esDemo) return; ronda++; await elogia(); if (t !== E) return; ronda < RONDAS ? sig() : gana(2, n);
       } else { pon(i, H[0], H[1], true); son.mal(); di('no3'); await espera(window.RAPIDO ? 1 : 600); if (t === E) pon(i, OX(i), OY, true); }
     }
@@ -369,5 +371,4 @@ function juego4(n) {
   window.PRUEBA = { lista, get i() { return i; }, get libre() { return libre; } };
   (async () => { await di('n4' + n); if (t === E) pide(); })(); consigna = null;
 }
-document.getElementById('carga')?.remove();
-caratula();
+cargaDibujos().then(() => { document.getElementById('carga')?.remove(); caratula(); });

@@ -1,6 +1,6 @@
 # Genera index.html a partir de src/, mp3/ y font/.
 # Uso: python3 fuente/build.py
-import json,base64,os
+import json,base64,os,glob
 AQUI=os.path.dirname(os.path.abspath(__file__))
 RAIZ=os.path.join(AQUI,'..')
 SALIDA=os.path.join(RAIZ,'index.html')
@@ -8,6 +8,7 @@ SITIO='https://deyvitaviles.github.io/mente-arcoiris/'
 b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 R=lambda f:open(os.path.join(AQUI,'src',f),encoding='utf-8').read()
 F=json.loads(R('lines.json'));V={k:b(os.path.join(AQUI,'mp3',k+'.mp3')) for k in F}
+I={os.path.basename(f)[:-5]:b(f) for f in sorted(glob.glob(os.path.join(AQUI,'img3d','*.webp')))}
 h=f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Mente Arcoíris</title>
@@ -27,11 +28,15 @@ h=f'''<!DOCTYPE html>
 {R('estilo.css')}#s .tit tspan{{fill:inherit}}
 </style></head><body>
 <div id="carga"><div>{''.join(f'<i style="background:{k};animation-delay:-{i*.12:.2f}s"></i>' for i,k in enumerate(['#f0443e','#ff9a2e','#ffd93b','#43bf5b','#3d9bf0','#9257d6']))}</div>Cargando…</div>
+<svg id="tonos" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="brilloSol"><stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/><stop offset=".45" stop-color="#fff0a0" stop-opacity=".45"/><stop offset="1" stop-color="#fff0a0" stop-opacity="0"/></radialGradient></defs></svg>
 <div id="marco"><svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" aria-label="Mente Arcoíris"></svg><div id="telon"><i style="background:#f0443e"></i><i style="background:#ff9a2e"></i><i style="background:#ffd93b"></i><i style="background:#43bf5b"></i><i style="background:#3d9bf0"></i><i style="background:#9257d6"></i></div></div>
 <script>
 // Frases del perrito (texto) y su voz grabada (mp3 en base64)
 const FRASES = {json.dumps(F,ensure_ascii=False,indent=1)};
 const VOZ = {json.dumps(V,indent=1)};
+// Dibujos 3D: medidas y zonas (DATOS) e imágenes webp en base64 (DIB)
+const DATOS = {open(os.path.join(AQUI,'3d','datos.json')).read()};
+const DIB = {json.dumps(I,indent=1)};
 </script>
 <script>
 {R('arte.js')}
