@@ -40,10 +40,11 @@ async function cargaDibujos() {
 }
 
 // ---- Mente Arcoíris, el perrito blanco. Origen (0,0) = suelo, centro. Alto aprox. 270 ----
-// Caras: c = boca cerrada, a = boca abierta (habla), f = feliz, p = parpadeo
+// Está armado por partes que nunca se cambian de imagen: solo se mueven (cola, orejas, patita, cabeza, ojos y boca).
 function perrito({ saluda = false, detective = false } = {}) {
-  const b = `perro_${detective ? 'd' : ''}${saluda ? 's' : ''}_`;
-  return `<g class="perro">${`<ellipse cx="0" cy="-4" rx="92" ry="15" fill="#2b1f4d" opacity=".2"/>`}<g class="salta"><g class="cabeza"><g class="caraC">${spr(b + 'c')}</g><g class="caraP">${spr(b + 'p')}</g><g class="caraA">${spr(b + 'a')}</g><g class="caraF">${spr(b + 'f')}</g></g></g></g>`;
+  const q = (n, cl) => `<g class="${cl || n}">${spr('perro_' + n)}</g>`;
+  return `<g class="perro"><ellipse class="sombra" cx="0" cy="-4" rx="92" ry="15" fill="#2b1f4d" opacity=".2"/><g class="salta">${q('cola')}<g class="cuerpo">${spr(saluda ? 'perro_cuerpoS' : 'perro_cuerpo')}</g>
+  <g class="cabeza">${q('orejaI')}${q('orejaD')}${spr('perro_cabeza')}<g class="mira">${q('ojos')}</g>${q('ojosF')}${q('boca')}${detective ? spr('perro_gorro') : ''}</g>${saluda ? q('brazo') : ''}</g></g>`;
 }
 
 // ---- objetos ----

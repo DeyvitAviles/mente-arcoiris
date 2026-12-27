@@ -47,39 +47,50 @@ def pelo(o,n,largo,hijos=12,radio=.006,mi=1):
     s.root_radius=radio/.01*1.0;s.tip_radius=.2;s.radius_scale=.01;s.roughness_2=.03;s.clump_factor=.25;s.normal_factor=.02;s.tangent_factor=.006;s.render_step=2
     s.material=mi
     return s
+def marca(n):
+    '''anota a qué parte del perrito pertenece lo que se acaba de crear'''
+    for o in D.objects:
+        if o.type in('MESH','CURVE') and 'g' not in o:o['g']=n
 def perro(saluda=True,gorro=False,conpelo=False,cara='a'):
     P=D.objects.new('perro',None);C.collection.objects.link(P)
     B=mat('#fffaf4',.75,.25);L=mat('#c9b2f2',.7,.2);N=mat('#1d1526',.12,0,0,1)
     cab=junta([((0,0,1.92),(.78,.68,.66),(0,0,0)),((.0,-.44,1.72),(.4,.34,.27),(0,0,0)),((-.3,-.3,1.66),(.32,.32,.28),(0,0,0)),((.3,-.3,1.66),(.32,.32,.28),(0,0,0)),((0,-.05,2.52),(.13,.13,.17),(.25,0,0)),((-.12,-.05,2.5),(.1,.1,.13),(.1,-.5,0)),((.12,-.05,2.5),(.1,.1,.13),(.1,.5,0))],B,.028,8,P)
+    marca('cabeza')
     pts=[((0,.05,.72),(.52,.46,.62),(0,0,0)),((0,-.05,1.12),(.4,.36,.34),(0,0,0)),((-.42,-.0,.3),(.3,.4,.3),(0,0,0)),((.42,-.0,.3),(.3,.4,.3),(0,0,0)),((-.2,-.4,.42),(.16,.17,.42),(0,0,0)),((-.2,-.52,.1),(.2,.26,.13),(0,0,0)),((-.52,-.36,.12),(.21,.3,.15),(0,0,.4)),((.52,-.36,.12),(.21,.3,.15),(0,0,-.4))]
     if not saluda:pts+=[((.2,-.4,.42),(.16,.17,.42),(0,0,0)),((.2,-.52,.1),(.2,.26,.13),(0,0,0))]
     else:pts+=[((.2,-.44,.2),(.17,.2,.2),(0,0,0))]
-    cu=junta(pts,B,.028,8,P);partes=[cab,cu]
+    cu=junta(pts,B,.028,8,P);partes=[cab,cu];marca('cuerpo')
     if saluda:
         br=junta([((.44+.045*i,-.12-.025*i,1.02+.0575*i),(.165+.003*i,)*3,(0,0,0)) for i in range(12)]+[((.93,-.4,1.66),(.21,.19,.21),(0,0,0))],B,.028,6,P);partes.append(br)
         for a,b in [(0,0)]:bola((.95,-.585,1.64),.075,mat('#ff9db4',.5,.3),(1,.35,.9),(0,0,0),P)
         for i in range(3):bola((.86+.09*i,-.575,1.76-abs(i-1)*.02),.036,mat('#ff9db4',.5,.3),(1,.4,1),(0,0,0),P)
-    cola=junta([((.42+.05*i,.42-.005*i,.42+.065*i+.02*math.sin(i*.5)),(.15-.002*i,)*3,(0,0,0)) for i in range(12)],B,.028,10,P);partes.append(cola)
+    marca('brazo')
+    cola=junta([((.42+.05*i,.42-.005*i,.42+.065*i+.02*math.sin(i*.5)),(.15-.002*i,)*3,(0,0,0)) for i in range(12)],B,.028,10,P);partes.append(cola);marca('cola')
     or_=[]
     for s in(-1,1):
-        or_.append(junta([((s*.7,.02,2.12),(.2,.2,.24),(0,0,0)),((s*.86,-.02,1.86),(.2,.15,.36),(0,s*-.18,0)),((s*.9,-.06,1.6),(.21,.14,.26),(0,0,0))],L,.028,24,P))
+        or_.append(junta([((s*.7,.02,2.12),(.2,.2,.24),(0,0,0)),((s*.86,-.02,1.86),(.2,.15,.36),(0,s*-.18,0)),((s*.9,-.06,1.6),(.21,.14,.26),(0,0,0))],L,.028,24,P));marca('orejaI' if s<0 else 'orejaD')
         x=s*.29
-        if cara in 'fp':
-            tubo([(x-.15,-.66,1.93),(x-.08,-.71,2.03),(x,-.725,2.065),(x+.08,-.71,2.03),(x+.15,-.66,1.93)],.032,N,P)
-        else:
+        if cara in 'fpx':
+            tubo([(x-.15,-.66,1.93),(x-.08,-.71,2.03),(x,-.725,2.065),(x+.08,-.71,2.03),(x+.15,-.66,1.93)],.032,N,P);marca('ojosF')
+        if cara not in 'fp':
           bola((x,-.6,1.97),.185,N,(.88,.6,1.14),(0,0,s*.22),P)
-          bola((x+.05,-.722,2.055),.056,mat('#ffffff',.2,0,2.5),(1,.4,1),(0,0,0),P);bola((x-.055,-.715,1.89),.027,mat('#ffffff',.2,0,2),(1,.4,1),(0,0,0),P)
+          bola((x+.05,-.722,2.055),.056,mat('#ffffff',.2,0,2.5),(1,.4,1),(0,0,0),P);bola((x-.055,-.715,1.89),.027,mat('#ffffff',.2,0,2),(1,.4,1),(0,0,0),P);marca('ojos')
         bola((s*.5,-.6,1.735),.1,mat('#ff9fb6',.8,.2),(1.1,.3,.7),(0,0,s*.6),P)
-        tubo([(s*.2,-.62,2.27),(s*.3,-.6,2.31),(s*.4,-.55,2.27)],.017,mat('#b8a3d9',.6),P)
+        tubo([(s*.2,-.62,2.27),(s*.3,-.6,2.31),(s*.4,-.55,2.27)],.017,mat('#b8a3d9',.6),P);marca('cabeza')
+    marca('cabeza')
     bola((0,-.8,1.835),.095,N,(1.15,.75,.8),(0,0,0),P)
-    if cara not in 'cp':bola((0,-.735,1.60),.12,mat('#8f1f3f',.5),(1,.45,.85),(0,0,0),P);bola((0,-.79,1.565),.075,mat('#ff7f98',.35,.3),(1,.5,.75),(0,0,0),P)
+    marca('cabeza')
+    if cara not in 'cp':bola((0,-.735,1.60),.12,mat('#8f1f3f',.5),(1,.45,.85),(0,0,0),P);bola((0,-.79,1.565),.075,mat('#ff7f98',.35,.3),(1,.5,.75),(0,0,0),P);marca('boca')
     for s in(-1,1):tubo([(0,-.8,1.75),(s*.07,-.79,1.69),(s*.17,-.76,1.7),(s*.24,-.7,1.76)],.016,N,P)
+    marca('cabeza')
     for i,k in enumerate(ARCO):
         bpy.ops.mesh.primitive_torus_add(major_radius=.40+.022*i,minor_radius=.052,major_segments=72,minor_segments=16,location=(0,-.05,1.37-.052*i),rotation=(.12,0,0));fin(C.object,mat(k,.55,.1),P)
     bola((0,-.6,1.02),.125,mat('#ffc21a',.22,0,0,1),(1,.3,1),(0,0,0),P)
+    marca('cuerpo')
     if gorro:
         G=mat('#b9743a',.8)
         bola((0,.02,2.38),.66,G,(1,.95,.62),(0,0,0),P);bola((0,-.0,2.33),.72,mat('#8f5426',.8),(1.12,1.2,.14),(0,0,0),P);bola((0,0,2.8),.07,mat('#8f5426',.8),(1,1,1),(0,0,0),P)
+    marca('gorro')
     if conpelo:
         def hm(col):
             m=D.materials.new('h');m.use_nodes=True;n=m.node_tree.nodes;L=m.node_tree.links;n.clear();a=n.new('ShaderNodeBsdfDiffuse');b=n.new('ShaderNodeBsdfTranslucent');x=n.new('ShaderNodeMixShader');o=n.new('ShaderNodeOutputMaterial');e=n.new('ShaderNodeEmission');ad=n.new('ShaderNodeAddShader')

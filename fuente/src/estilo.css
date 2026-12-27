@@ -7,13 +7,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:#8fd6ff;touch-action:n
 @media(hover:hover){#s .btn:hover>g{transform:scale(1.05)}}#s .btn:active>g{transform:scale(.95)}
 #s [data-a]:focus-visible{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px #6a35d0)}
 .deco{pointer-events:none}
-.salta,.cabeza,.gira,.pop,.late,.flota,.tiembla{transform-box:fill-box;transform-origin:center}
-.cabeza{transform-origin:50% 96%;animation:cabeza 1.7s ease-in-out infinite alternate}
-/* las otras caras van encima de la cara base y aparecen por momentos */
-.caraP,.caraA,.caraF{opacity:0}.caraP{animation:parpadea 3.9s steps(1) infinite}
-.habla .caraA{animation:habla .3s steps(1) infinite}.habla .caraP{animation:none}
-.feliz .caraF{animation:cara 1.7s steps(1) both}
-.feliz .salta{transform-origin:50% 100%;animation:salta .55s ease-in-out 3}
+.gira,.pop,.late,.flota,.tiembla{transform-box:fill-box;transform-origin:center}
+/* perrito: cada parte gira alrededor de su punto de unión (medidas del dibujo, suelo = 0,0) */
+.salta,.cuerpo,.cabeza,.cola,.brazo,.orejaI,.orejaD,.ojos,.boca{transform-box:view-box}
+.salta{transform-origin:0 0}.cuerpo{transform-origin:0 0;animation:respira 1.9s ease-in-out infinite alternate}
+.cabeza{transform-origin:0 -138px;animation:cabeza 6.4s ease-in-out infinite}
+.cola{transform-origin:44px -42px;animation:cola .42s ease-in-out infinite alternate}
+.brazo{transform-origin:46px -100px;animation:brazo .48s ease-in-out infinite alternate}
+.orejaI{transform-origin:-66px -226px;animation:orejaI 1.6s ease-in-out infinite alternate}.orejaD{transform-origin:66px -226px;animation:orejaD 1.6s ease-in-out infinite alternate}
+.ojos{transform-origin:0 -196px;animation:ojos 4.6s ease-in-out infinite}.mira{transition:transform .15s}.ojosF{opacity:0}
+.boca{transform-origin:0 -167px;transform:scaleY(0)}
+.habla .boca{animation:boca .52s ease-in-out infinite}
+.feliz .salta{animation:salta .55s ease-in-out 3}.feliz .orejaI{animation:orejaI .275s ease-in-out 6 alternate}.feliz .orejaD{animation:orejaD .275s ease-in-out 6 alternate}
+.feliz .cola{animation-duration:.2s}.feliz .ojosF{animation:cara 1.7s steps(1) both}.feliz .ojos{animation:nocara 1.7s steps(1) both}.feliz .boca{animation:none;transform:scaleY(1)}
 .pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
 .late{animation:late .9s ease-in-out infinite alternate}
 .flota{animation:flota 2.4s ease-in-out infinite alternate}
@@ -37,11 +43,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#8fd6ff;touch-action:n
 @keyframes baila{from{transform:rotate(-9deg) translateY(4px)}to{transform:rotate(9deg) translateY(-6px)}}
 @keyframes onda{50%{transform:translateY(-22px) scale(1.08)}}
 @keyframes brinca{50%{transform:translateY(-16px) scale(1.06)}}
-@keyframes cabeza{from{transform:rotate(-1.6deg) scale(1,.985)}to{transform:rotate(1.6deg) scale(1,1.012)}}
-@keyframes parpadea{0%,94%{opacity:0}95%{opacity:1}98.5%,100%{opacity:0}}
-@keyframes cara{0%{opacity:1}100%{opacity:0}}
+@keyframes cabeza{0%,100%{transform:rotate(-2.4deg)}22%{transform:rotate(2.2deg) translateY(1.5px)}48%{transform:rotate(-1deg)}58%,74%{transform:rotate(5.5deg)}84%{transform:rotate(0)}}
+@keyframes respira{to{transform:scale(.994,1.014)}}
+@keyframes cola{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}@keyframes brazo{from{transform:rotate(-7deg)}to{transform:rotate(13deg)}}
+@keyframes orejaI{from{transform:rotate(-2deg)}to{transform:rotate(9deg)}}@keyframes orejaD{from{transform:rotate(2deg)}to{transform:rotate(-9deg)}}
+@keyframes ojos{0%,46%,54%,95%,100%{transform:scaleY(1)}50%{transform:scaleY(.14)}97.5%{transform:scaleY(.14)}}
+@keyframes boca{0%,100%{transform:scaleY(.25)}30%{transform:scaleY(1)}55%{transform:scaleY(.5)}78%{transform:scaleY(.95)}}
+@keyframes cara{0%{opacity:1}100%{opacity:0}}@keyframes nocara{0%{opacity:0}100%{opacity:1}}
 @keyframes gira{to{transform:rotate(360deg)}}
-@keyframes habla{0%{opacity:1}50%{opacity:0}}
 @keyframes salta{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-52px) scale(.97,1.04)}}
 @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes late{from{transform:scale(1)}to{transform:scale(1.1)}}

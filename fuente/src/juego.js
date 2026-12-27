@@ -125,7 +125,11 @@ function chispas(x, y, n = 14, R = 110) { // estrellitas que saltan desde un pun
   setTimeout(() => document.getElementById(id)?.remove(), 900);
 }
 function centro(el) { const b = el.getBoundingClientRect(); return punto({ clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 }); }
-function feliz() { const P = $('#perro .perro'); if (!P) return; P.classList.remove('feliz'); void P.getBoundingClientRect(); P.classList.add('feliz'); }
+addEventListener('pointermove', ev => { // el perrito sigue el dedo o el mouse con los ojos
+  const m = $('#perro .mira'); if (!m) return; const [x, y] = punto(ev), [a, b] = centro($('#perro .ojosF')), h = Math.hypot(x - a, y - b) || 1, k = Math.min(1, h / 160);
+  m.style.transform = `translate(${((x - a) / h * 5 * k).toFixed(1)}px,${((y - b) / h * 4 * k).toFixed(1)}px)`;
+});
+let tFeliz; function feliz() { const P = $('#perro .perro'); if (!P) return; P.classList.remove('feliz'); void P.getBoundingClientRect(); P.classList.add('feliz'); clearTimeout(tFeliz); tFeliz = setTimeout(() => P.classList.remove('feliz'), 1700); }
 
 // ----- escenas y toques -----
 let E = 0, A = {}, consigna = null, ult = null; // E cambia con cada pantalla: así se cancelan esperas viejas

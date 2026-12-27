@@ -16,9 +16,20 @@ for n,f in[('gato',o_gato),('pato',o_pato),('pez',o_pez),('rana',o_rana),('mariq
 COL={'rojo':ROJO,'azul':'#2f7bf0','amarillo':'#ffd021','verde':VER,'naranja':NAR,'morado':MOR,'rosado':'#ff7eb0'}
 for f in['circulo','cuadrado','triangulo','estrella','pentagono','rombo','corazon','hexagono']:
     for c in COL:s(f'f_{f}_{c}',lambda f=f,c=c:forma(f,COL[c]),-48,-48,96,96,2.6)
-for g in(0,1):
-    for sa in(0,1):
-        for ca in'cafp':s(f'perro_{"d" if g else ""}{"s" if sa else ""}_{ca}',lambda g=g,sa=sa,ca=ca:perro(bool(sa),bool(g),False,ca),-135,-315,270,335,2.4)
+# perrito por partes: lo de 'tapa' recorta la parte (queda delante de ella) y el resto solo da sombra
+CARA=['cabeza','cuerpo']
+PARTES={'cuerpo':(0,[]),'cuerpoS':(1,[]),'brazo':(1,[]),'cola':(0,[]),'orejaI':(0,[]),'orejaD':(0,[]),'cabeza':(0,[]),'ojos':(0,['cabeza']),'ojosF':(0,['cabeza']),'boca':(0,['cabeza']),'gorro':(0,['cabeza'])}
+def parte(n):
+    sa,tapa=PARTES[n];perro(bool(sa),n=='gorro',False,'x');m='cuerpo' if n=='cuerpoS' else n
+    if m=='cuerpo':bola((0,-.05,1.3),.36,mat('#fffaf4',.75,.25))['g']='cuerpo'
+    for o in D.objects:
+        if 'g' not in o or o['g']==m:continue
+        if o['g'] in tapa:o.is_holdout=True
+        else:
+            o.visible_camera=False
+            if m!='cuerpo' or o['g']!='cabeza':o.hide_render=True
+for n in PARTES:s('perro_'+n,lambda n=n:parte(n),-150,-315,300,335,2.4)
+
 def tit():texto('Mente Arcoíris',ARCO,1.5,0,-.72,True,.25)
 def arcoi():
     for i,k in enumerate(ARCO):R=5.75-i*.29;tubo([(R*math.cos(a),0,R*math.sin(a)) for a in[-.02+(math.pi+.04)*j/24 for j in range(25)]],.148,mat(k,.4,.1,.12,.3))
