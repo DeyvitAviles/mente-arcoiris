@@ -27,6 +27,7 @@ h=f'''<!DOCTYPE html>
 {R('estilo.css')}#s .tit tspan{{fill:inherit}}
 </style></head><body>
 <div id="carga"><div>{''.join(f'<i style="background:{k};animation-delay:-{i*.12:.2f}s"></i>' for i,k in enumerate(['#f0443e','#ff9a2e','#ffd93b','#43bf5b','#3d9bf0','#9257d6']))}</div>Cargando…</div>
+<svg id="tonos" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="brilloSol"><stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/><stop offset=".45" stop-color="#fff0a0" stop-opacity=".45"/><stop offset="1" stop-color="#fff0a0" stop-opacity="0"/></radialGradient></defs></svg>
 <div id="marco"><svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" aria-label="Mente Arcoíris"></svg><div id="telon"><i style="background:#f0443e"></i><i style="background:#ff9a2e"></i><i style="background:#ffd93b"></i><i style="background:#43bf5b"></i><i style="background:#3d9bf0"></i><i style="background:#9257d6"></i></div></div>
 <script>
 // Frases del perrito (texto) y su voz grabada (mp3 en base64)
