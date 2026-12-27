@@ -1,6 +1,6 @@
 # Genera index.html a partir de src/, mp3/ y font/.
 # Uso: python3 fuente/build.py
-import json,base64,os
+import json,base64,os,glob
 AQUI=os.path.dirname(os.path.abspath(__file__))
 RAIZ=os.path.join(AQUI,'..')
 SALIDA=os.path.join(RAIZ,'index.html')
@@ -8,6 +8,7 @@ SITIO='https://deyvitaviles.github.io/mente-arcoiris/'
 b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 R=lambda f:open(os.path.join(AQUI,'src',f),encoding='utf-8').read()
 F=json.loads(R('lines.json'));V={k:b(os.path.join(AQUI,'mp3',k+'.mp3')) for k in F}
+I={os.path.basename(f)[:-5]:b(f) for f in sorted(glob.glob(os.path.join(AQUI,'img3d','*.webp')))}
 h=f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Mente Arcoíris</title>
@@ -33,6 +34,9 @@ h=f'''<!DOCTYPE html>
 // Frases del perrito (texto) y su voz grabada (mp3 en base64)
 const FRASES = {json.dumps(F,ensure_ascii=False,indent=1)};
 const VOZ = {json.dumps(V,indent=1)};
+// Dibujos 3D: medidas y zonas (DATOS) e imágenes webp en base64 (DIB)
+const DATOS = {open(os.path.join(AQUI,'3d','datos.json')).read()};
+const DIB = {json.dumps(I,indent=1)};
 </script>
 <script>
 {R('arte.js')}
