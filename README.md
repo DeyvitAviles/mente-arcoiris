@@ -45,4 +45,4 @@ python lab.py 0 1 2              # suelos de los laberintos
 
 Con todas las imágenes hechas, `python3 fuente/3d/empaca.py /tmp/b3d` las convierte y anota sus medidas (usa Pillow y NumPy), y después se genera el juego.
 
-Las voces se generaron con el modelo [Kokoro](https://github.com/hexgrad/kokoro) (licencia Apache 2.0).
+La voz se generó con [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (licencia Apache 2.0). No imita a ninguna persona real: se creó a partir de una descripción.
