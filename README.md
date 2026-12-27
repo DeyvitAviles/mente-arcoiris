@@ -28,3 +28,5 @@ python3 fuente/build.py
 ```
 
 Si cambia el texto de una frase en `lines.json`, también hay que volver a grabar su mp3.
+
+Las voces se generaron con el modelo [Kokoro](https://github.com/hexgrad/kokoro) (licencia Apache 2.0).
